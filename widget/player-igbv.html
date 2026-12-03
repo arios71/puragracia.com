@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0F2A44">
+
+<title>Pura Gracia Radio | Mini Player</title>
+
+<link rel="icon" type="image/png"
+href="https://www.puragracia.com/assets/icons/logo-512.png">
+
+<style>
+:root {
+  --navy: #0F2A44;
+  --navy-light: #173650;
+  --gold: #FBAC33;
+  --white: #FFFFFF;
+  --muted: #B9C7D5;
+  --red: #E45B55;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: transparent;
+  color: var(--white);
+}
+
+body {
+  overflow-x: hidden;
+}
+
+.widget {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 13px;
+  background: var(--navy);
+  border: 1px solid rgba(251,172,51,.22);
+  border-radius: 16px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.18);
+}
+
+/* ENCABEZADO */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.station-name {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.station-name span {
+  color: var(--gold);
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 7px rgba(228,91,85,.6);
+}
+
+/* REPRODUCTOR */
+
+.player-content {
+  display: grid;
+  grid-template-columns: 44px 68px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* BOTÓN */
+
+.play-button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform .15s, background .15s;
+  flex-shrink: 0;
+}
+
+.play-button:hover {
+  background: #FFC15D;
+  transform: scale(1.05);
+}
+
+.play-button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.play-button svg {
+  width: 21px;
+  height: 21px;
+  fill: currentColor;
+}
+
+/* PORTADA */
+
+.cover {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border-radius: 11px;
+  background: var(--navy-light);
+  display: block;
+}
+
+/* INFORMACIÓN */
+
+.track-info {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.artist {
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-title {
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.program-name {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PIE */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255,255,255,.10);
+}
+
+.audio-status {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.equalizer {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 15px;
+}
+
+.equalizer span {
+  width: 3px;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--gold);
+  animation: equalize .8s infinite ease-in-out;
+  animation-play-state: paused;
+}
+
+.equalizer span:nth-child(2) { animation-delay: .15s; }
+.equalizer span:nth-child(3) { animation-delay: .30s; }
+.equalizer span:nth-child(4) { animation-delay: .45s; }
+.equalizer span:nth-child(5) { animation-delay: .60s; }
+
+.widget.is-playing .equalizer span {
+  animation-play-state: running;
+}
+
+@keyframes equalize {
+  0%, 100% { height: 4px; }
+  50% { height: 15px; }
+}
+
+audio {
+  display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 340px) {
+  .widget {
+    padding: 10px;
+    border-radius: 13px;
+  }
+
+  .player-content {
+    grid-template-columns: 40px 58px minmax(0,1fr);
+    gap: 8px;
+  }
+
+  .play-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cover {
+    width: 58px;
+    height: 58px;
+  }
+
+  .station-name {
+    font-size: 10px;
+    letter-spacing: .6px;
+  }
+
+  .track-title {
+    font-size: 12px;
+  }
+
+  .artist {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="widget" id="radioWidget">
+
+  <header class="header">
+    <div class="station-name">
+      PURA GRACIA <span>RADIO</span>
+    </div>
+
+    <div class="live">
+      <span class="live-dot"></span>
+      EN VIVO
+    </div>
+  </header>
+
+  <section class="player-content">
+
+    <button
+      class="play-button"
+      id="playButton"
+      aria-label="Reproducir Pura Gracia Radio"
+      aria-pressed="false">
+
+      <svg id="playIcon" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+
+    </button>
+
+    <img
+      class="cover"
+      id="cover"
+      src="https://www.puragracia.com/assets/icons/logo-512.png"
+      alt="Portada del contenido actual">
+
+    <div class="track-info">
+
+      <div class="artist" id="artist">
+        Pura Gracia Radio
+      </div>
+
+      <div class="track-title" id="trackTitle">
+        Música y contenido en sintonía con el evangelio de Cristo
+      </div>
+
+      <div class="program-name" id="programName">
+        WRPG-DB
+      </div>
+
+    </div>
+
+  </section>
+
+  <footer class="footer">
+
+    <div class="audio-status" id="audioStatus">
+      Listo para escuchar
+    </div>
+
+    <div class="equalizer" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+  </footer>
+
+  <audio id="radioAudio" preload="none">
+    <source
+      src="https://c23.radioboss.fm/stream/296"
+      type="audio/mpeg">
+  </audio>
+
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // ----------------------------------
+  // CONFIGURACIÓN
+  // ----------------------------------
+
+  const STREAM_URL =
+    "https://c23.radioboss.fm/stream/296";
+
+  const NOWPLAYING_URL =
+    "https://puragracia-radio-api-nine.vercel.app/api/radioboss-nowplaying";
+
+  const PROGRAMS_URL =
+    new URL("../data/programs.json", window.location.href).href;
+
+  const DEFAULT_COVER =
+    "https://www.puragracia.com/assets/icons/logo-512.png";
+
+  const SLOGAN =
+    "Música y contenido en sintonía con el evangelio de Cristo";
+
+  // Consulta de metadatos cada 30 segundos.
+  const REFRESH_INTERVAL = 30000;
+
+  // ----------------------------------
+  // ELEMENTOS
+  // ----------------------------------
+
+  const widget = document.getElementById("radioWidget");
+  const button = document.getElementById("playButton");
+  const playIcon = document.getElementById("playIcon");
+  const audio = document.getElementById("radioAudio");
+
+  const cover = document.getElementById("cover");
+  const artistEl = document.getElementById("artist");
+  const titleEl = document.getElementById("trackTitle");
+  const programEl = document.getElementById("programName");
+  const statusEl = document.getElementById("audioStatus");
+
+  // ----------------------------------
+  // ESTADO
+  // ----------------------------------
+
+  let programs = [];
+  let lastMetadata = null;
+  let currentTrackId = "";
+
+  // ----------------------------------
+  // UTILIDADES
+  // ----------------------------------
+
+  function text(value) {
+    return typeof value === "string"
+      ? value.trim()
+      : (value == null ? "" : String(value).trim());
+  }
+
+  function setStatus(message) {
+    statusEl.textContent = message;
+  }
+
+  function setPlaying(playing) {
+    widget.classList.toggle("is-playing", playing);
+
+    button.setAttribute(
+      "aria-pressed",
+      String(playing)
+    );
+
+    button.setAttribute(
+      "aria-label",
+      playing
+        ? "Pausar Pura Gracia Radio"
+        : "Reproducir Pura Gracia Radio"
+    );
+
+    playIcon.innerHTML = playing
+      ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+
+  function findProgram(metadata) {
+    const title = text(metadata.title).toLowerCase();
+    const album = text(metadata.album).toLowerCase();
+    const artist = text(metadata.artist).toLowerCase();
+
+    let program = programs.find(p => {
+      const name = text(p.name).toLowerCase();
+
+      return name && (
+        title.includes(name) ||
+        name.includes(title) ||
+        (album && album.includes(name)) ||
+        (album && name.includes(album))
+      );
+    });
+
+    // Identificación de J. Vernon McGee.
+    if (!program && artist.includes("vernon mcgee")) {
+      program = programs.find(p =>
+        text(p.name).toLowerCase().includes("a través de la biblia")
+      );
+    }
+
+    return program || null;
+  }
+
+  // ----------------------------------
+  // ACTUALIZAR METADATOS
+  // ----------------------------------
+
+  function updateMetadata(metadata) {
+
+    // No mostrar nombres de archivos de producción.
+    if (metadata.isProduction) {
+      if (lastMetadata) {
+        return;
+      }
+
+      artistEl.textContent = "Pura Gracia Radio";
+      titleEl.textContent = SLOGAN;
+      programEl.textContent = "WRPG-DB";
+      cover.src = DEFAULT_COVER;
+
+      return;
+    }
+
+    const title =
+      text(metadata.title) || "Pura Gracia Radio";
+
+    const rawArtist = text(metadata.artist);
+
+    const artist =
+      rawArtist || SLOGAN;
+
+    const program = findProgram(metadata);
+
+    const artwork =
+      text(metadata.coverArt) ||
+      (program && program.artwork
+        ? new URL(program.artwork, "https://www.puragracia.com").href
+        : DEFAULT_COVER);
+
+    const trackId = [
+      title,
+      artist,
+      text(metadata.album),
+      artwork
+    ].join("|");
+
+    if (trackId === currentTrackId) {
+      return;
+    }
+
+    currentTrackId = trackId;
+    lastMetadata = metadata;
+
+    artistEl.textContent = artist;
+    titleEl.textContent = title;
+
+    programEl.textContent = program
+      ? program.name
+      : (text(metadata.album) || "WRPG-DB");
+
+    cover.onerror = () => {
+      cover.onerror = null;
+      cover.src = DEFAULT_COVER;
+    };
+
+    cover.src = artwork;
+    cover.alt = program
+      ? "Portada de " + program.name
+      : "Portada del contenido actual";
+  }
+
+  // ----------------------------------
+  // CONSULTAR RADIOBOSS
+  // ----------------------------------
+
+  async function fetchNowPlaying() {
+    try {
+      const response = await fetch(
+        NOWPLAYING_URL + "?cb=" + Date.now(),
+        { cache: "no-store" }
+      );
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+
+      const metadata =
+        data?.nowPlaying ||
+        data?.data?.nowPlaying ||
+        data?.data ||
+        data;
+
+      if (!metadata || typeof metadata !== "object") {
+        throw new Error("Metadata no disponible");
+      }
+
+      updateMetadata(metadata);
+
+    } catch (error) {
+      console.warn(
+        "No se pudieron actualizar los metadatos:",
+        error
+      );
+    }
+  }
+
+  // ----------------------------------
+  // CARGAR CATÁLOGO DE PROGRAMAS
+  // ----------------------------------
+
+  async function loadPrograms() {
+    try {
+      const response = await fetch(
+        PROGRAMS_URL,
+        { cache: "no-cache" }
+      );
+
+      if (!response.ok) {
+        throw new Error("Catálogo no disponible");
+      }
+
+      const data = await response.json();
+
+      programs = Array.isArray(data.programs)
+        ? data.programs
+        : [];
+
+    } catch (error) {
+      console.warn(
+        "No se pudo cargar el catálogo:",
+        error
+      );
+
+      programs = [];
+    }
+  }
+
+  // ----------------------------------
+  // REPRODUCCIÓN
+  // ----------------------------------
+
+  button.addEventListener("click", async () => {
+
+    if (audio.paused) {
+
+      setStatus("Conectando...");
+
+      try {
+        audio.src = STREAM_URL;
+        await audio.play();
+
+      } catch (error) {
+        console.error("Error de reproducción:", error);
+        setPlaying(false);
+        setStatus("No se pudo conectar. Intenta nuevamente.");
+      }
+
+    } else {
+      audio.pause();
+    }
+
+  });
+
+  audio.addEventListener("playing", () => {
+    setPlaying(true);
+    setStatus("Reproduciendo en vivo");
+  });
+
+  audio.addEventListener("pause", () => {
+    setPlaying(false);
+    setStatus("Pausado");
+  });
+
+  audio.addEventListener("waiting", () => {
+    if (!audio.paused) {
+      setStatus("Conectando...");
+    }
+  });
+
+  audio.addEventListener("error", () => {
+    setPlaying(false);
+    setStatus("Error de conexión");
+  });
+
+  // ----------------------------------
+  // INICIALIZACIÓN
+  // ----------------------------------
+
+  setPlaying(false);
+
+  async function initialize() {
+    await loadPrograms();
+    await fetchNowPlaying();
+
+    // Actualización periódica de metadatos.
+    window.setInterval(
+      fetchNowPlaying,
+      REFRESH_INTERVAL
+    );
+  }
+
+  initialize();
+
+})();
+</script>
+
+</body>
+</html>
