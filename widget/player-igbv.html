@@ -403,6 +403,7 @@ audio {
   let programs = [];
   let lastMetadata = null;
   let currentTrackId = "";
+  let coverRequestId = 0;
 
   // ----------------------------------
   // UTILIDADES
@@ -437,6 +438,64 @@ audio {
       ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>'
       : '<path d="M8 5v14l11-7z"/>';
   }
+
+  // ----------------------------------
+  // ACTUALIZAR PORTADA
+  // ----------------------------------
+
+  function updateCover(originalUrl) {
+
+    const requestId = ++coverRequestId;
+
+    if (!originalUrl || originalUrl === DEFAULT_COVER) {
+      cover.src = DEFAULT_COVER;
+      return;
+    }
+
+    try {
+      const imageUrl = new URL(originalUrl);
+
+      // Evita reutilizar una imagen anterior de la caché.
+      imageUrl.searchParams.set(
+        "_pgv",
+        Date.now().toString()
+      );
+
+      const freshUrl = imageUrl.href;
+
+      // Cargar primero la nueva imagen.
+      const newImage = new Image();
+
+      newImage.onload = () => {
+
+        // Ignorar solicitudes anteriores que terminaron tarde.
+        if (requestId !== coverRequestId) {
+          return;
+        }
+
+        cover.src = freshUrl;
+      };
+
+      newImage.onerror = () => {
+
+        if (requestId !== coverRequestId) {
+          return;
+        }
+
+        cover.src = DEFAULT_COVER;
+      };
+
+      newImage.src = freshUrl;
+
+    } catch (error) {
+      console.warn("URL de portada no válida:", error);
+      cover.src = DEFAULT_COVER;
+    }
+  }
+
+  // ----------------------------------
+  // IDENTIFICAR PROGRAMA
+  // ----------------------------------
 
   function findProgram(metadata) {
     const title = text(metadata.title).toLowerCase();
@@ -479,7 +538,8 @@ audio {
       artistEl.textContent = "Pura Gracia Radio";
       titleEl.textContent = SLOGAN;
       programEl.textContent = "WRPG-DB";
-      cover.src = DEFAULT_COVER;
+
+      updateCover(DEFAULT_COVER);
 
       return;
     }
@@ -521,12 +581,9 @@ audio {
       ? program.name
       : (text(metadata.album) || "WRPG-DB");
 
-    cover.onerror = () => {
-      cover.onerror = null;
-      cover.src = DEFAULT_COVER;
-    };
+    // Actualizar la portada sin depender de un refresh.
+    updateCover(artwork);
 
-    cover.src = artwork;
     cover.alt = program
       ? "Portada de " + program.name
       : "Portada del contenido actual";
