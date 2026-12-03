@@ -100,7 +100,7 @@ body {
   min-width: 0;
 }
 
-/* BOTÓN */
+/* BOTÓN DE REPRODUCCIÓN */
 
 .play-button {
   width: 44px;
@@ -181,6 +181,51 @@ body {
   white-space: nowrap;
 }
 
+/* ENLACE A LA APP */
+
+.app-link-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 9px;
+}
+
+.app-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid rgba(251,172,51,.45);
+  border-radius: 20px;
+  color: var(--gold);
+  background: rgba(255,255,255,.035);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background .15s, border-color .15s;
+}
+
+.app-link:hover {
+  background: rgba(251,172,51,.12);
+  border-color: var(--gold);
+}
+
+.app-link:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+.app-link svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* PIE */
 
 .footer {
@@ -188,7 +233,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 11px;
+  margin-top: 9px;
   padding-top: 9px;
   border-top: 1px solid rgba(255,255,255,.10);
 }
@@ -331,6 +376,27 @@ audio {
 
   </section>
 
+  <!-- ACCESO A LA APLICACIÓN COMPLETA -->
+
+  <div class="app-link-row">
+    <a
+      class="app-link"
+      href="https://www.puragracia.com/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Abrir la aplicación de Pura Gracia Radio">
+
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M14 3h7v7"/>
+        <path d="M10 14 21 3"/>
+        <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>
+      </svg>
+
+      Abrir app
+
+    </a>
+  </div>
+
   <footer class="footer">
 
     <div class="audio-status" id="audioStatus">
@@ -378,7 +444,6 @@ audio {
   const SLOGAN =
     "Música y contenido en sintonía con el evangelio de Cristo";
 
-  // Consulta de metadatos cada 30 segundos.
   const REFRESH_INTERVAL = 30000;
 
   // ----------------------------------
@@ -455,20 +520,15 @@ audio {
     try {
       const imageUrl = new URL(originalUrl);
 
-      // Evita reutilizar una imagen anterior de la caché.
       imageUrl.searchParams.set(
         "_pgv",
         Date.now().toString()
       );
 
       const freshUrl = imageUrl.href;
-
-      // Cargar primero la nueva imagen.
       const newImage = new Image();
 
       newImage.onload = () => {
-
-        // Ignorar solicitudes anteriores que terminaron tarde.
         if (requestId !== coverRequestId) {
           return;
         }
@@ -477,7 +537,6 @@ audio {
       };
 
       newImage.onerror = () => {
-
         if (requestId !== coverRequestId) {
           return;
         }
@@ -513,7 +572,6 @@ audio {
       );
     });
 
-    // Identificación de J. Vernon McGee.
     if (!program && artist.includes("vernon mcgee")) {
       program = programs.find(p =>
         text(p.name).toLowerCase().includes("a través de la biblia")
@@ -529,7 +587,6 @@ audio {
 
   function updateMetadata(metadata) {
 
-    // No mostrar nombres de archivos de producción.
     if (metadata.isProduction) {
       if (lastMetadata) {
         return;
@@ -581,7 +638,6 @@ audio {
       ? program.name
       : (text(metadata.album) || "WRPG-DB");
 
-    // Actualizar la portada sin depender de un refresh.
     updateCover(artwork);
 
     cover.alt = program
@@ -714,7 +770,6 @@ audio {
     await loadPrograms();
     await fetchNowPlaying();
 
-    // Actualización periódica de metadatos.
     window.setInterval(
       fetchNowPlaying,
       REFRESH_INTERVAL
